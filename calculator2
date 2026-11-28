@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUPA PRO Calculator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 35px 12px;
+}
+
+.calculator {
+  background: #191919;
+  border: 1px solid #600020;
+  border-radius: 20px;
+  padding: 25px;
+  width: 350px;
+  max-width: 100%;
+}
+
+h1 {
+  color: #e63965;
+  text-align: center;
+}
+
+#display {
+  width: 100%;
+  height: 65px;
+  background: #080808;
+  color: white;
+  border: 1px solid maroon;
+  border-radius: 10px;
+  font-size: 27px;
+  text-align: right;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+
+button {
+  padding: 18px 5px;
+  border: none;
+  border-radius: 9px;
+  background: #333;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #555;
+}
+
+.operator {
+  background: #78002c;
+}
+
+.special {
+  background: #a00035;
+}
+
+.equal {
+  background: #d21b50;
+}
+
+.history {
+  margin-top: 20px;
+  color: #ccc;
+  font-size: 14px;
+}
+
+#history {
+  max-height: 120px;
+  overflow-y: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+<h1>SUPA PRO</h1>
+
+<input id="display" value="0" readonly>
+
+<div class="keys">
+<button class="special" onclick="clearDisplay()">AC</button>
+<button class="special" onclick="backspace()">DEL</button>
+<button class="operator" onclick="percent()">%</button>
+<button class="operator" onclick="choose('/')">÷</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="operator" onclick="choose('*')">×</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="operator" onclick="choose('-')">−</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="operator" onclick="choose('+')">+</button>
+
+<button onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+
+<div class="history">
+<h3>Calculation History</h3>
+<div id="history">No calculations yet.</div>
+</div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let first = null;
+let operator = null;
+let resetNext = false;
+
+function append(value) {
+  if (resetNext) {
+    display.value = "0";
+    resetNext = false;
+  }
+
+  if (value === "." && display.value.includes(".")) return;
+
+  display.value =
+    display.value === "0" && value !== "."
+    ? value
+    : display.value + value;
+}
+
+function choose(op) {
+  first = Number(display.value);
+  operator = op;
+  resetNext = true;
+}
+
+function calculate() {
+  if (operator === null || resetNext) return;
+
+  let second = Number(display.value);
+  let result;
+
+  switch(operator) {
+    case "+": result = first + second; break;
+    case "-": result = first - second; break;
+    case "*": result = first * second; break;
+    case "/":
+      if (second === 0) {
+        display.value = "Error";
+        operator = null;
+        resetNext = true;
+        return;
+      }
+      result = first / second;
+      break;
+  }
+
+  let entry = `${first} ${operator} ${second} = ${result}`;
+  document.getElementById("history").innerHTML =
+    `<p>${entry}</p>` +
+    document.getElementById("history").innerHTML;
+
+  display.value = String(Number(result.toFixed(8)));
+  operator = null;
+  resetNext = true;
+}
+
+function clearDisplay() {
+  display.value = "0";
+  first = null;
+  operator = null;
+  resetNext = false;
+}
+
+function backspace() {
+  if (resetNext || display.value.length <= 1) {
+    display.value = "0";
+    resetNext = false;
+  } else {
+    display.value = display.value.slice(0, -1);
+  }
+}
+
+function percent() {
+  display.value = String(Number(display.value) / 100);
+  resetNext = true;
+}
+</script>
+
+</body>
+</html>
